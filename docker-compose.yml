@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: omnissiah-postgres
+    environment:
+      POSTGRES_USER: omnissiah
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: omnissiah_db
+    ports:
+      # Host port 5433 → container 5432. The host already has a postgres on 5432.
+      - "5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U omnissiah -d omnissiah_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: omnissiah-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+volumes:
+  postgres-data:
+  redis-data:
